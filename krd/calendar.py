@@ -53,10 +53,20 @@ class CalendarService:
 
     async def _bundled(self, year: int) -> dict[str, Any]:
         path = DATA_ROOT / f"{year}.json"
+        empty = {"payload": {"year": year, "days": [], "papers": []}, "source": "unavailable",
+                 "status": "unavailable", "fetched_at": 0}
         if not path.is_file():
-            return {"payload": {"year": year, "days": [], "papers": []}, "source": "unavailable",
-                    "status": "unavailable", "fetched_at": 0}
-        payload = self._validate_payload(json.loads(await asyncio.to_thread(path.read_text)), year)
+            return empty
+        try:
+            # Read UTF-8 explicitly: a Windows host defaults file reads to gbk,
+            # which cannot decode the bundled holiday file and used to break
+            # the whole dashboard on bootstrap.
+            raw = await asyncio.to_thread(path.read_text, encoding="utf-8")
+            payload = self._validate_payload(json.loads(raw), year)
+        except (OSError, ValueError, KRDError):
+            # A missing or damaged bundle degrades to "unavailable" instead of
+            # taking down calendar, plans and bootstrap for the same day.
+            return empty
         return {"payload": payload, "source": "holiday-cn-bundled", "status": "bundled", "fetched_at": 0}
 
     async def _cached(self, year: int) -> dict[str, Any] | None:

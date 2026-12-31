@@ -65,6 +65,22 @@ def run(framework: Path, plugin_root: Path):
             message_history=SimpleNamespace(record_incoming_safely=AsyncMock(side_effect=lambda msg, *_: msg.message_id), link_incoming_messages=AsyncMock()),
         )
         services.message_delivery.parse_xml = AsyncMock(return_value=[MessageChain([Text("已触发")])])
+        if hasattr(services, "output_parser"):
+            # 3.5.5+ parses replies through an OutputParser instead of
+            # message_delivery.parse_xml. Return the same single text action.
+            class _Parsed:
+                actions = [MessageChain([Text("已触发")])]
+
+                async def prepare(self):
+                    return None
+
+                def attach_message_id(self, action, result):
+                    return None
+
+                def serialize(self):
+                    return "<msg><text>已触发</text></msg>"
+
+            services.output_parser.parse = lambda text, tag_set: _Parsed()
         services.message_delivery.send_message_chain = AsyncMock(return_value=KiraIMSentResult("sent-id"))
         services.message_media.build_native_content = AsyncMock(return_value=[])
         workflow = DefaultIMWorkflow(services)

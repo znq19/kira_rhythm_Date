@@ -1,4 +1,4 @@
-import { get, put } from './api.js?v=1.7.1'
+import { get, put } from './api.js?v=1.7.2'
 
 export const state = Vue.reactive({
   loading: true,

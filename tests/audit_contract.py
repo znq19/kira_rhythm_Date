@@ -21,6 +21,10 @@ def main(root: Path):
     source = "\n".join(path.read_text() for path in python_files)
     for banned in ("time.sleep(", "asyncio.run(", "auth=False", "message_types", "fetch_memory", "write_memory", "read_memory"):
         assert banned not in source, banned
+    for path in python_files:
+        source_text = path.read_text(encoding="utf-8")
+        assert "read_text()" not in source_text, f"{path.name}: read_text() must pass encoding"
+    assert not re.search(r"Session\([^)]*session_id\s*=", source), "Session(session_id=...) is deprecated since KiraAI 3.5.5"
     assert "ctx.get_plugin_data_dir()" in (root / "main.py").read_text()
     assert 'extra={"krd":' in source and "system_krd" in source
     assert "persist=False" in source
@@ -45,7 +49,7 @@ def main(root: Path):
     app = (root / "web" / "js" / "app.js").read_text()
     assert "second: '2-digit'" in app
     assert "includeSeconds" in (root / "web" / "js" / "store.js").read_text()
-    assert "ASSET_VERSION = '1.7.1'" in app and "?v=1.7.1" in index
+    assert "ASSET_VERSION = '1.7.2'" in app and "?v=1.7.2" in index
     views = (root / "web" / "js" / "views.js").read_text()
     assert views.count('type="time" step="1"') >= 4
     assert "interval_seconds" in views

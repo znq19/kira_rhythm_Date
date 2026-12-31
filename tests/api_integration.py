@@ -31,7 +31,7 @@ def run(framework: Path, plugin_root: Path):
             return [SimpleNamespace(sid="qq:dm:10001", session_title="Chat", adapter_name="qq")]
         async def resolve_session(self, target):
             from core.chat import Session
-            return Session(adapter_name="qq", session_type="dm", session_id="10001")
+            return Session("qq", "dm", "10001")
 
     class AdapterManager:
         def get_adapters(self): return {}

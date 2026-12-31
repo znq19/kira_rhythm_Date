@@ -46,6 +46,15 @@ async def attach_revision_info(runtime, plans: list[dict[str, Any]]) -> list[dic
             for plan in plans]
 
 
+async def _calendar_today(runtime, day: str) -> dict[str, Any]:
+    try:
+        return await runtime.calendar.day(day, allow_network=False)
+    except Exception as exc:
+        # Calendar enrichment is decoration; never let it block the dashboard.
+        return {"date": day, "data_status": "unavailable", "status": "unavailable",
+                "reason": type(exc).__name__}
+
+
 async def bootstrap(runtime, persona_id: str = "") -> dict[str, Any]:
     active = await runtime.active_persona_id()
     persona_id = persona_id or active
@@ -73,7 +82,7 @@ async def bootstrap(runtime, persona_id: str = "") -> dict[str, Any]:
         personas.append({"id": persona.id, "name": persona.name or persona.id, "active": persona.id == active})
     return {
         "ready": True, "persona_id": persona_id, "active_persona_id": active, "personas": personas,
-        "date": day, "calendar_today": await runtime.calendar.day(day, allow_network=False),
+        "date": day, "calendar_today": await _calendar_today(runtime, day),
         "plan": plan, "day_state": await runtime.plans.day_state(persona_id, day),
         "day_types": await runtime.store.list_day_types(persona_id),
         "config": config, "config_revision": await runtime.store.config_revision(persona_id),

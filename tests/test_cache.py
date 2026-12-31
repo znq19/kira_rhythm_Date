@@ -21,7 +21,7 @@ def request_with_marker():
 
 
 def planning_event(runtime, history="notice"):
-    session = Session(adapter_name="qq", session_type="dm", session_id="10001")
+    session = Session("qq", "dm", "10001")
     marker = {"run_id": "prn_test", "kind": "planning", "persona_id": "persona-a", "item_id": "", "plan_id": "", "date": "2099-01-01", "trigger_id": "test"}
     message = KiraIMMessage(message_id="krd:test", self_id="99999", chain=MessageChain([Text("[生活节律｜系统触发]\n")]),
                             timestamp=1, sender=User("system_krd", "生活节律"), is_notice=True, is_mentioned=True,
@@ -70,7 +70,7 @@ async def test_normal_chat_day_state_is_nonpersistent(tmp_path):
     runtime = Runtime(fake.ctx, tmp_path)
     await runtime.store.initialize()
     event = KiraMessageBatchEvent(supported_elements=["text"], timestamp=1, adapter=fake.ctx.adapter_mgr.adapter.info,
-                                  session=Session(adapter_name="qq", session_type="dm", session_id="10001"), messages=[])
+                                  session=Session("qq", "dm", "10001"), messages=[])
     req = LLMRequest(messages=[], tool_set=ToolSet(), system_prompt=[Prompt("静态工具区", name="tools")], user_prompt=[])
     await runtime.on_llm_request(event, req)
     assert len(req.user_prompt) == 1 and req.user_prompt[0].name == "krd_day_state" and not req.user_prompt[0].persist
@@ -82,7 +82,7 @@ async def test_normal_chat_static_tool_guide_is_stable(tmp_path):
     fake = FakeRuntime(tmp_path)
     runtime = Runtime(fake.ctx, tmp_path)
     await runtime.store.initialize()
-    session = Session(adapter_name="qq", session_type="dm", session_id="10001")
+    session = Session("qq", "dm", "10001")
     event = KiraMessageBatchEvent(supported_elements=["text"], timestamp=1,
                                   adapter=fake.ctx.adapter_mgr.adapter.info,
                                   session=session, messages=[])

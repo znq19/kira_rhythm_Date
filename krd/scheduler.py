@@ -412,7 +412,10 @@ class Scheduler:
                 session = await resolver(target)
             else:
                 parts = target.split(":", 2)
-                session = Session(adapter_name=parts[0], session_type=parts[1], session_id=parts[2])
+                # Positional args avoid the deprecated session_id keyword on
+                # KiraAI 3.5.5+ (the field is peer_id there) while staying
+                # compatible with 3.1.2.
+                session = Session(*parts)
             parts = target.split(":", 2)
             adapter = self.ctx.adapter_mgr.get_adapter(parts[0])
             if adapter is None:
@@ -431,7 +434,7 @@ class Scheduler:
                 message_id=f"krd:{run_id}", self_id=self_id,
                 chain=MessageChain([Text("[生活节律｜系统触发]\n")]), timestamp=int(time.time()),
                 sender=User(user_id="system_krd", nickname="生活节律"),
-                group=Group(group_id=session.session_id) if session.session_type == "gm" else None,
+                group=Group(group_id=session.sid.rsplit(":", 1)[-1]) if session.session_type == "gm" else None,
                 is_notice=True, is_mentioned=True, extra={"krd": metadata},
             )
             event = KiraMessageBatchEvent(

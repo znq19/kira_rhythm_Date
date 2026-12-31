@@ -5,8 +5,8 @@
 - 根因：`krd/calendar.py::_bundled` 用 `path.read_text()`（未指定编码）读取内置 `krd/data/holidays/2027.json`（UTF-8）。Windows 默认 GBK，报 `'gbk' codec can't decode byte 0x82 in position 1043`（与用户截图完全一致，已用 `2027.json.decode("gbk")` 复现）。异常从 `calendar.day()` 冒到 `/bootstrap` 的 `calendar_today`，前端整页显示「暂时无法读取生活节律」。
 - 修复：显式 `encoding="utf-8"`；节假日文件缺失/损坏降级为 `unavailable`；`/bootstrap` 日历读取加兜底。
 - 新增测试：模拟默认编码为非 UTF-8 时仍能读节日数据；损坏的 bundle 返回 `unavailable`；`_calendar_today` 异常降级；audit 脚本禁止源码出现无编码的 `read_text()` 调用。
-- 兼容 3.5.5 的 `OutputParser` 解析接口（E2E 桩）；矩阵第三项从 3.5.0 更新为 3.5.5。
-- 矩阵：3.1.2 / 3.4.2 / 3.5.5 各 277 项测试通过；smoke / E2E / API / soak / 静态审计通过。
+- 兼容 3.5.7 的 `OutputParser` 解析接口（E2E 桩）；矩阵第三项从 3.5.0 更新为 3.5.7。
+- 矩阵：3.1.2 / 3.4.2 / 3.5.7 各 277 项测试通过；smoke / E2E / API / soak / 静态审计通过。
 
 ## 1.7.1 全量复审修复（2026-12-14）
 

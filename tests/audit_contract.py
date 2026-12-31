@@ -24,6 +24,7 @@ def main(root: Path):
     for path in python_files:
         source_text = path.read_text(encoding="utf-8")
         assert "read_text()" not in source_text, f"{path.name}: read_text() must pass encoding"
+    assert not re.search(r"Session\([^)]*session_id\s*=", source), "Session(session_id=...) is deprecated since KiraAI 3.5.5"
     assert "ctx.get_plugin_data_dir()" in (root / "main.py").read_text()
     assert 'extra={"krd":' in source and "system_krd" in source
     assert "persist=False" in source

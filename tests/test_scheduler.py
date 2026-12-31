@@ -145,3 +145,20 @@ async def test_finalize_does_not_touch_old_persona_run(runtime):
     await runtime.scheduler.on_final(event)
     row = await runtime.store.one("SELECT status FROM runs WHERE id=?", (run["id"],))
     assert row["status"] == "responded"
+
+@pytest.mark.asyncio
+async def test_dispatch_fallback_without_resolve_session(runtime, monkeypatch):
+    class Sessions:
+        async def get_sessions(self, include_content=False, kind=None):
+            return [SimpleNamespace(sid="qq:dm:10001", session_title="Chat", adapter_name="qq"),
+                    SimpleNamespace(sid="qq:gm:20002", session_title="Group", adapter_name="qq")]
+
+    plan = await create_due_plan(runtime, count=1)
+    item = plan["blocks"][0]["items"][0]
+    await runtime.store.execute("UPDATE items SET target=? WHERE id=?", ("qq:gm:20002", item["id"]))
+    monkeypatch.setattr(runtime.ctx, "session_mgr", Sessions())
+    run = await runtime.scheduler.claim_item(item["id"])
+    assert run is not None
+    event = metadata_event(runtime, plan, run)
+    assert event.session.sid == "qq:gm:20002"
+    assert event.messages[0].group.group_id == "20002"

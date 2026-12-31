@@ -6,7 +6,8 @@
 - 修复：显式 `encoding="utf-8"`；节假日文件缺失/损坏降级为 `unavailable`；`/bootstrap` 日历读取加兜底。
 - 新增测试：模拟默认编码为非 UTF-8 时仍能读节日数据；损坏的 bundle 返回 `unavailable`；`_calendar_today` 异常降级；audit 脚本禁止源码出现无编码的 `read_text()` 调用。
 - 兼容 3.5.7 的 `OutputParser` 解析接口（E2E 桩）；矩阵第三项从 3.5.0 更新为 3.5.7。
-- 矩阵：3.1.2 / 3.4.2 / 3.5.7 各 277 项测试通过；smoke / E2E / API / soak / 静态审计通过。
+- 兼容 3.5.5+ 的 `Session.peer_id` 改名：插件不再使用已弃用的 `session_id` 关键字/属性，`krd/scheduler.py` 回退构造会话改用位置参数，群组 ID 由 `session.sid` 推导；新增 `test_dispatch_fallback_without_resolve_session` 覆盖无 `resolve_session` 的回退链路。3.5.7 下 pytest 警告从 45 条降为 0。
+- 矩阵：3.1.2 / 3.4.2 / 3.5.7 各 278 项测试通过；smoke / E2E / API / soak / 静态审计通过。
 
 ## 1.7.1 全量复审修复（2026-12-14）
 

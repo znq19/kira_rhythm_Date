@@ -25,7 +25,7 @@ class FakePersonaManager:
 class FakeSessionManager:
     async def get_sessions(self, include_content=False, kind=None):
         return [SimpleNamespace(sid="qq:dm:10001", session_title="测试会话", adapter_name="qq")]
-    async def resolve_session(self, target): return Session(adapter_name="qq", session_type="dm", session_id="10001")
+    async def resolve_session(self, target): return Session("qq", "dm", "10001")
 
 
 class FakeCapability:

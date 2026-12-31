@@ -62,6 +62,51 @@ async def test_fresh_remote_payload_is_cached_with_official_papers(runtime):
 
 
 @pytest.mark.asyncio
+async def test_bundled_holiday_requires_explicit_utf8(runtime, monkeypatch):
+    from pathlib import Path
+
+    original = Path.read_text
+
+    def strict(self, *args, **kwargs):
+        encoding = kwargs.get("encoding") or (args[0] if args else None)
+        if not encoding:
+            raise UnicodeDecodeError("gbk", b"\x82", 0, 1, "illegal multibyte sequence")
+        return original(self, *args, **kwargs)
+
+    monkeypatch.setattr(Path, "read_text", strict)
+    day = await runtime.calendar.day("2026-02-17")
+    assert day["holiday"] == {"name": "春节", "is_off_day": True}
+    assert day["data_status"] == "bundled"
+
+
+@pytest.mark.asyncio
+async def test_damaged_bundle_degrades_to_unavailable(runtime, monkeypatch, tmp_path):
+    import krd.calendar as calendar_module
+
+    damaged = tmp_path / "holidays"
+    damaged.mkdir()
+    (damaged / "2026.json").write_bytes(b"\xff\xfe not json \x82")
+    monkeypatch.setattr(calendar_module, "DATA_ROOT", damaged)
+    result = await runtime.calendar._bundled(2026)
+    assert result["status"] == "unavailable" and result["payload"]["days"] == []
+    day = await runtime.calendar.day("2026-02-17")
+    assert day["data_status"] == "unavailable" and day["lunar"]["day"]
+
+
+@pytest.mark.asyncio
+async def test_calendar_today_degrades_on_failure():
+    from types import SimpleNamespace
+    from unittest.mock import AsyncMock
+
+    from krd import webapi
+
+    runtime = SimpleNamespace(calendar=SimpleNamespace(day=AsyncMock(side_effect=RuntimeError("boom"))))
+    result = await webapi._calendar_today(runtime, "2026-02-17")
+    assert result["status"] == "unavailable" and result["date"] == "2026-02-17"
+    assert result["reason"] == "RuntimeError"
+
+
+@pytest.mark.asyncio
 async def test_custom_day_type_rule_beats_statutory_suggestion(runtime):
     await runtime.store.save_day_type("persona-a", {"id": "family_day", "name": "家庭日", "rules": {
         "dates": ["2027-01-01"], "priority": 1}, "config": {}})

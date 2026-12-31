@@ -1,5 +1,11 @@
 # 更新日志
 
+## 1.7.2 · 2026-12-31
+### 修复
+- Windows 上仪表盘打不开，报 `'gbk' codec can't decode byte 0x82`：内置节假日数据（`krd/data/holidays/*.json`，UTF-8）读取时没指定编码，Windows 默认用 GBK 解码失败，导致 `/bootstrap` 的 `calendar_today` 直接抛异常，整页显示「暂时无法读取生活节律」。现已显式按 UTF-8 读取。
+- 节假日数据文件缺失或损坏时不再抛异常，降级为 `status=unavailable`，当天日历只缺节假日信息，其余功能照常。
+- `/bootstrap` 的日历读取加了兜底：日历异常时只返回 `unavailable`，不会拖垮整个仪表盘。
+
 ## 1.7.1 · 2026-12-14
 ### 修复
 - 删除分组（`DELETE /blocks/{id}/delete`）在非今天日期会报 `not_found`：旧代码先取今天的计划再按 ID 查找，导致明日/后日的分组永远删不掉。现在先按分组 ID 在活跃计划中定位，再回退到今天的标题匹配。
